@@ -26,3 +26,7 @@ userdebug_or_eng(`get_prop(vendor_sensor_notifier, vendor_sensors_debug_prop)');
 # for UDALS backlight state
 allow vendor_sensor_notifier vendor_sysfs_graphics:dir search;
 allow vendor_sensor_notifier vendor_sysfs_graphics:file r_file_perms;
+
+# for UDALS CWB display config
+hal_client_domain(vendor_sensor_notifier, hal_graphics_composer)
+hal_client_domain(vendor_sensor_notifier, hal_graphics_allocator)
