@@ -31,6 +31,9 @@ cc_binary {
         "libhidlbase",
         "libutils",
         "libbinder_ndk",
+        "libnativewindow",
+        "android.hardware.common-V2-ndk",
+        "vendor.qti.hardware.display.config-V7-ndk",
         "android.frameworks.sensorservice@1.0",
     ],
 
