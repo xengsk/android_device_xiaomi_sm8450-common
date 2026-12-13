@@ -30,6 +30,7 @@ cc_binary {
         "libbase",
         "libhidlbase",
         "libutils",
+        "libbinder_ndk",
         "android.frameworks.sensorservice@1.0",
     ],
 

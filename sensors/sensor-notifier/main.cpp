@@ -8,6 +8,7 @@
 
 #include <android-base/logging.h>
 #include <android-base/properties.h>
+#include <android/binder_process.h>
 
 #include "SensorNotifierExt.h"
 #include "SscCalApi.h"
