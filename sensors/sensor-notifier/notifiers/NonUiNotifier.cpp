@@ -10,7 +10,6 @@
 
 #include <android-base/logging.h>
 #include <android-base/unique_fd.h>
-#include <errno.h>
 #include <linux/xiaomi_touch.h>
 #include <poll.h>
 #include <sys/ioctl.h>
@@ -73,52 +72,29 @@ void NonUiNotifier::notify() {
             "/sys/class/touch/touch_dev/gesture_single_tap_enabled",
             "/sys/class/touch/touch_dev/gesture_double_tap_enabled"};
 
-    std::vector<android::base::unique_fd> fds;
-    std::vector<pollfd> pollfds;
-    fds.reserve(paths.size());
-    pollfds.reserve(paths.size() + 1);
+    pollfd* pollfds = new pollfd[paths.size()];
     for (size_t i = 0; i < paths.size(); ++i) {
-        android::base::unique_fd fd(open(paths[i], O_RDONLY));
-        if (fd.get() < 0) {
-            LOG(ERROR) << "failed to open " << paths[i] << " , err: " << errno;
+        int fd = open(paths[i], O_RDONLY);
+        if (fd < 0) {
+            LOG(ERROR) << "failed to open " << paths[i] << " , err: " << fd;
             mActive = false;
             return;
         }
 
-        pollfds.push_back({.fd = fd.get(), .events = POLLPRI, .revents = POLLPRI});
-        fds.push_back(std::move(fd));
-    }
-    const size_t numSysfs = pollfds.size();
-    const int wakeFd = stopFd();
-    if (wakeFd >= 0) {
-        pollfds.push_back({.fd = wakeFd, .events = POLLIN, .revents = 0});
+        pollfds[i].fd = fd;
+        pollfds[i].events = POLLPRI;
     }
 
-    bool firstRead = true;
     while (mActive) {
-        if (!firstRead) {
-            int rc = poll(pollfds.data(), pollfds.size(), wakeFd >= 0 ? -1 : 500);
-            if (rc < 0) {
-                if (errno == EINTR) continue;
-                LOG(ERROR) << "failed to poll, err: " << errno;
-                continue;
-            }
-            if (rc == 0) {
-                continue;
-            }
-            if (wakeFd >= 0 && (pollfds[numSysfs].revents & POLLIN)) {
-                break;
-            }
+        int rc = poll(pollfds, paths.size(), -1);
+        if (rc < 0) {
+            LOG(ERROR) << "failed to poll, err: " << rc;
+            continue;
         }
-        firstRead = false;
 
-        // Read every node initially and on each wake-up: an unread sysfs node
-        // keeps its event pending and poll() returns at once forever.
         bool enabled = false;
-        for (size_t i = 0; i < numSysfs; ++i) {
-            if (readBool(pollfds[i].fd)) {
-                enabled = true;
-            }
+        for (size_t i = 0; i < paths.size(); ++i) {
+            enabled |= readBool(pollfds[i].fd);
         }
         if (enabled) {
             res = mQueue->enableSensor(mSensorHandle, 20000 /* sample period */, 0 /* latency */);
