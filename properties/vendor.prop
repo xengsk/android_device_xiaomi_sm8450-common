@@ -10,6 +10,7 @@ persist.vendor.audio.ha_proxy.enabled=true
 ro.af.client_heap_size_kbyte=7168
 ro.audio.flinger_standbytime_ms=2000
 ro.audio.monitorRotation=true
+ro.config.vc_call_vol_steps=11
 ro.vendor.audio.camera.loopback.support=true
 ro.vendor.audio.feature.spatial=7
 ro.vendor.audio.gain.support=true
@@ -223,6 +224,8 @@ ro.vendor.sensors.xiaomi.single_tap=true
 persist.vendor.ssr.restart_level=ALL_ENABLE
 
 # USB
+ro.usb.uvc.disable_video_encode_flag=true
+ro.usb.uvc.enabled=true
 sys.usb.mtp.batchcancel=1
 vendor.usb.diag.func.name=ffs
 vendor.usb.dpl.inst.name=dpl
